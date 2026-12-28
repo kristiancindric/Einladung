@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Verabredung für Jana</title>
+    <style>
+        /* =================================================================
+           DESIGN & GRUNDLAYOUT (Modern, warm, minimalistisch)
+           ================================================================= */
+        :root {
+            --bg-1: #fdf8f5;
+            --bg-2: #f4e6e1;
+            --bg-3: #efe0e3;
+            --card-bg: rgba(255, 255, 255, 0.86);
+            --card-border: rgba(255, 255, 255, 0.96);
+            --text-main: #3d312e;
+            --text-muted: #7a6a64;
+            --accent: #b5838d;
+            --accent-hover: #9f6d78;
+            --accent-soft: #f5e6e9;
+            --whatsapp: #25d366;
+            --whatsapp-hover: #1fb858;
+            --shadow: 0 24px 60px rgba(130, 95, 100, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-main);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Sanfte Hintergrund-Akzente */
+        .bg-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.55;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatBlob 14s ease-in-out infinite alternate;
+        }
+        .blob-1 {
+            width: 320px;
+            height: 320px;
+            background: #ebd0d5;
+            top: -80px;
+            left: -80px;
+        }
+        .blob-2 {
+            width: 380px;
+            height: 380px;
+            background: #f0dfd1;
+            bottom: -100px;
+            right: -100px;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(24px, -24px) scale(1.06); }
+        }
+
+        /* Konfetti-Canvas */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Hauptkarte */
+        .card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 460px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 34px 24px;
+            box-shadow: var(--shadow);
+        }
+
+        @media (min-width: 520px) {
+            .card {
+                padding: 42px 36px;
+            }
+        }
+
+        /* Fortschrittsanzeige */
+        .progress-wrap {
+            margin-bottom: 24px;
+            display: none;
+        }
+        .progress-wrap.visible {
+            display: block;
+            animation: fadeIn 0.35s ease;
+        }
+        .progress-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .back-link {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 4px 8px 4px 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s ease;
+            font-family: inherit;
+        }
+        .back-link:hover {
+            color: var(--accent);
+        }
+        .progress-track {
+            width: 100%;
+            height: 5px;
+            background: rgba(181, 131, 141, 0.18);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            border-radius: 99px;
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Schritte & Übergänge */
+        .step {
+            display: none;
+        }
+        .step.active {
+            display: block;
+            animation: fadeSlide 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .badge-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: var(--accent-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            margin: 0 auto 18px auto;
+            box-shadow: inset 0 2px 6px rgba(181, 131, 141, 0.15);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.3;
+            margin-bottom: 28px;
+            color: var(--text-main);
+        }
+        @media (min-width: 520px) {
+            h1 {
+                font-size: 27px;
+            }
+        }
+        h2 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            margin-bottom: 8px;
+            line-height: 1.25;
+            color: var(--text-main);
+        }
+        .subtitle {
+            font-size: 15px;
+            line-height: 1.55;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        /* Startseiten-Buttons */
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            min-height: 56px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 16px;
+            padding: 14px 30px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 10px 24px rgba(181, 131, 141, 0.35);
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px rgba(181, 131, 141, 0.42);
+        }
+
+        .btn-no {
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--text-muted);
+            border: 1px solid rgba(181, 131, 141, 0.28);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            transition: left 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        top 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        transform 0.2s ease;
+        }
+
+        /* Auswahl-Listen & Raster */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .option-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1.5px solid rgba(181, 131, 141, 0.22);
+            border-radius: 18px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+            font-family: inherit;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.22s ease;
+        }
+        .option-btn:hover {
+            background: #fff;
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(181, 131, 141, 0.14);
+        }
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+        .option-card {
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            gap: 8px;
+            padding: 20px 12px;
+        }
+        .option-emoji {
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        /* Mehrfachauswahl-Karten (Sonderwünsche) */
+        .wish-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1.5px solid rgba(181, 131, 141, 0.22);
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            font-family: inherit;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+        .wish-btn:hover {
+            border-color: var(--accent);
+            background: #fff;
+        }
+        .wish-btn.selected {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--text-main);
+            box-shadow: 0 6px 16px rgba(181, 131, 141, 0.16);
+        }
+        .wish-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .wish-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(181, 131, 141, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: transparent;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .wish-btn.selected .wish-check {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        /* Datums- & Eingabefelder */
+        .input-group {
+            text-align: left;
+            margin-bottom: 16px;
+        }
+        .input-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .text-input,
+        .date-input {
+            width: 100%;
+            border: 1.5px solid rgba(181, 131, 141, 0.26);
+            border-radius: 14px;
+            padding: 13px 14px;
+            font-size: 15px;
+            font-family: inherit;
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.92);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .text-input {
+            resize: vertical;
+            min-height: 48px;
+        }
+        .text-input:focus,
+        .date-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(181, 131, 141, 0.16);
+        }
+
+        .inline-error {
+            display: none;
+            font-size: 13px;
+            color: #b44b4b;
+            margin-top: -6px;
+            margin-bottom: 14px;
+            font-weight: 500;
+        }
+        .inline-error.visible {
+            display: block;
+        }
+
+        /* Zusammenfassung */
+        .summary-box {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.96);
+            border-radius: 20px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(181, 131, 141, 0.14);
+            gap: 14px;
+        }
+        .summary-row:last-child {
+            border-bottom: none;
+            padding-bottom: 2px;
+        }
+        .summary-row:first-child {
+            padding-top: 2px;
+        }
+        .summary-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+            flex-shrink: 0;
+            padding-top: 2px;
+        }
+        .summary-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            text-align: right;
+            line-height: 1.4;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+        .btn-whatsapp {
+            background: var(--whatsapp);
+            color: #fff;
+            box-shadow: 0 10px 24px rgba(37, 211, 102, 0.28);
+        }
+        .btn-whatsapp:hover {
+            background: var(--whatsapp-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px rgba(37, 211, 102, 0.34);
+        }
+
+        .edit-link {
+            display: inline-block;
+            margin-top: 14px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            transition: color 0.2s ease;
+        }
+        .edit-link:hover {
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <canvas id="confetti-canvas"></canvas>
+
+    <main class="card">
+        <!-- Fortschrittsanzeige -->
+        <div id="progress-wrap" class="progress-wrap">
+            <div class="progress-top">
+                <button type="button" id="back-btn" class="back-link" onclick="goBack()">← Zurück</button>
+                <span id="step-label">Schritt 1 von 5</span>
+            </div>
+            <div class="progress-track">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- SCHRITT 1: Startseite / Frage 1 -->
+        <section id="step-1" class="step active text-center">
+            <div class="badge-icon">✨</div>
+            <h1>Hast du Lust auf eine Verabredung?</h1>
+            <div class="hero-actions">
+                <button type="button" id="yes-btn" class="btn btn-primary" onclick="acceptInvitation()">
+                    Ja
+                </button>
+                <button type="button" id="no-btn" class="btn btn-no">
+                    Nein
+                </button>
+            </div>
+        </section>
+
+        <!-- SCHRITT 2: Ort -->
+        <section id="step-2" class="step">
+            <h2>Wo sollen wir uns treffen?</h2>
+            <p class="subtitle">Wähle den Ort für unsere Verabredung.</p>
+            <div class="options-list">
+                <button type="button" class="option-btn" onclick="choose('ort', 'Karlsruhe', 3)">
+                    <span>Karlsruhe</span>
+                    <span class="option-emoji">🌳</span>
+                </button>
+                <button type="button" class="option-btn" onclick="choose('ort', 'Ulm', 3)">
+                    <span>Ulm</span>
+                    <span class="option-emoji">⛪</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCHRITT 3: Aktivität -->
+        <section id="step-3" class="step">
+            <h2>Worauf hast du Lust?</h2>
+            <p class="subtitle">Wie sollen wir unsere Verabredung verbringen?</p>
+            <div class="options-list">
+                <button type="button" class="option-btn" onclick="choose('aktivitaet', 'Essen gehen', 4)">
+                    <span>Essen gehen</span>
+                    <span class="option-emoji">🍽️</span>
+                </button>
+                <button type="button" class="option-btn" onclick="choose('aktivitaet', 'Zusammen kochen', 4)">
+                    <span>Zusammen kochen</span>
+                    <span class="option-emoji">👩‍🍳</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCHRITT 4: Essen -->
+        <section id="step-4" class="step">
+            <h2>Was wollen wir essen?</h2>
+            <p class="subtitle">Worauf hast du am meisten Appetit?</p>
+            <div class="options-grid">
+                <button type="button" class="option-btn option-card" onclick="choose('essen', 'Sushi', 5)">
+                    <span class="option-emoji">🍣</span>
+                    <span>Sushi</span>
+                </button>
+                <button type="button" class="option-btn option-card" onclick="choose('essen', 'Pizza', 5)">
+                    <span class="option-emoji">🍕</span>
+                    <span>Pizza</span>
+                </button>
+                <button type="button" class="option-btn option-card" onclick="choose('essen', 'Pasta', 5)">
+                    <span class="option-emoji">🍝</span>
+                    <span>Pasta</span>
+                </button>
+                <button type="button" class="option-btn option-card" onclick="choose('essen', 'Burger / Bowl', 5)">
+                    <span class="option-emoji">🥗</span>
+                    <span>Burger / Bowl</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCHRITT 5: Datum & Uhrzeit -->
+        <section id="step-5" class="step">
+            <h2>Wann passt es dir am besten?</h2>
+            <p class="subtitle">Wähle dein Wunschdatum für unsere Verabredung.</p>
+
+            <div class="input-group">
+                <label class="input-label" for="date-input">Wunschdatum</label>
+                <input type="date" id="date-input" class="date-input">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" for="time-input">Uhrzeit (optional)</label>
+                <input type="time" id="time-input" class="date-input">
+            </div>
+
+            <div id="date-error" class="inline-error">Bitte wähle zuerst ein Datum aus.</div>
+
+            <button type="button" class="btn btn-primary btn-full" onclick="confirmDate()">
+                Weiter
+            </button>
+        </section>
+
+        <!-- SCHRITT 6: Sonderwünsche gegen den Stress -->
+        <section id="step-6" class="step">
+            <h2>Hast du noch Sonderwünsche gegen den Stress?</h2>
+            <p class="subtitle">Wähle gerne alles aus, was dir gerade guttut.</p>
+
+            <div class="options-list" style="margin-bottom: 16px;">
+                <button type="button" class="wish-btn" onclick="toggleWish(this, 'Massage')">
+                    <span class="wish-left"><span>💆‍♀️</span><span>Massage</span></span>
+                    <span class="wish-check">✓</span>
+                </button>
+                <button type="button" class="wish-btn" onclick="toggleWish(this, 'Wellness / Sauna')">
+                    <span class="wish-left"><span>🧖‍♀️</span><span>Wellness / Sauna</span></span>
+                    <span class="wish-check">✓</span>
+                </button>
+                <button type="button" class="wish-btn" onclick="toggleWish(this, 'Spaziergang & Abschalten')">
+                    <span class="wish-left"><span>🚶‍♀️</span><span>Spaziergang & Abschalten</span></span>
+                    <span class="wish-check">✓</span>
+                </button>
+                <button type="button" class="wish-btn" onclick="toggleWish(this, 'Couch & Filmabend')">
+                    <span class="wish-left"><span>🎬</span><span>Couch & Filmabend</span></span>
+                    <span class="wish-check">✓</span>
+                </button>
+                <button type="button" class="wish-btn" onclick="toggleWish(this, 'Einfach nur Ruhe & gutes Essen')">
+                    <span class="wish-left"><span>🕯️</span><span>Einfach nur Ruhe & gutes Essen</span></span>
+                    <span class="wish-check">✓</span>
+                </button>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" for="wish-note">Eigene Wünsche (optional)</label>
+                <textarea id="wish-note" class="text-input" rows="2" placeholder="Noch etwas anderes?"></textarea>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-full" onclick="finishWishes()">
+                Zur Zusammenfassung
+            </button>
+        </section>
+
+        <!-- SCHRITT 7: Zusammenfassung (ausschließlich WhatsApp) -->
+        <section id="step-7" class="step text-center">
+            <div class="badge-icon">🤍</div>
+            <h2>Unser Plan steht!</h2>
+            <p class="subtitle">Hier ist deine Auswahl für unsere Verabredung.</p>
+
+            <div class="summary-box">
+                <div class="summary-row">
+                    <span class="summary-label">Ort</span>
+                    <span id="sum-ort" class="summary-value"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Aktivität</span>
+                    <span id="sum-aktivitaet" class="summary-value"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Essen</span>
+                    <span id="sum-essen" class="summary-value"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Datum</span>
+                    <span id="sum-datum" class="summary-value"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Sonderwünsche</span>
+                    <span id="sum-wuensche" class="summary-value"></span>
+                </div>
+            </div>
+
+            <a id="whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-full">
+                Per WhatsApp senden
+            </a>
+
+            <button type="button" class="edit-link" onclick="goToStep(2)">
+                Nochmal ändern
+            </button>
+        </section>
+    </main>
+
+    <script>
+        /* =================================================================
+           ZUSTAND
+           ================================================================= */
+        const state = {
+            step: 1,
+            ort: "",
+            aktivitaet: "",
+            essen: "",
+            datum: "",
+            uhrzeit: "",
+            wuensche: [],
+            wunschFreitext: ""
+        };
+
+        const noBtn = document.getElementById("no-btn");
+        const yesBtn = document.getElementById("yes-btn");
+
+        /* =================================================================
+           STUMMES AUSWEICHEN FÜR DEN "NEIN"-BUTTON
+           ================================================================= */
+        function repelNoButton(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            if (noBtn.style.position !== "fixed") {
+                const rect = noBtn.getBoundingClientRect();
+                noBtn.style.width = rect.width + "px";
+                noBtn.style.position = "fixed";
+                noBtn.style.zIndex = "50";
+                noBtn.style.left = rect.left + "px";
+                noBtn.style.top = rect.top + "px";
+            }
+
+            const btnW = noBtn.offsetWidth || 96;
+            const btnH = noBtn.offsetHeight || 48;
+            const pad = 20;
+            const maxX = Math.max(pad, window.innerWidth - btnW - pad);
+            const maxY = Math.max(pad, window.innerHeight - btnH - pad);
+
+            const yesRect = yesBtn.getBoundingClientRect();
+            let newX, newY, tries = 0;
+
+            do {
+                newX = pad + Math.random() * (maxX - pad);
+                newY = pad + Math.random() * (maxY - pad);
+                tries++;
+            } while (
+                tries < 30 &&
+                newX < yesRect.right + 44 &&
+                newX + btnW > yesRect.left - 44 &&
+                newY < yesRect.bottom + 44 &&
+                newY + btnH > yesRect.top - 44
+            );
+
+            noBtn.style.left = Math.round(newX) + "px";
+            noBtn.style.top = Math.round(newY) + "px";
+        }
+
+        noBtn.addEventListener("mouseenter", repelNoButton);
+        noBtn.addEventListener("mouseover", repelNoButton);
+        noBtn.addEventListener("touchstart", repelNoButton, { passive: false });
+        noBtn.addEventListener("click", repelNoButton);
+
+        document.addEventListener("mousemove", (e) => {
+            if (state.step !== 1 || noBtn.style.display === "none") return;
+            const rect = noBtn.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            if (Math.hypot(e.clientX - centerX, e.clientY - centerY) < 95) {
+                repelNoButton();
+            }
+        });
+
+        /* =================================================================
+           CANVAS-KONFETTI
+           ================================================================= */
+        function launchConfetti() {
+            const canvas = document.getElementById("confetti-canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ["#b5838d", "#e5989b", "#ffcdb2", "#e6d5c3", "#d4a373", "#ffffff"];
+            const particles = Array.from({ length: 90 }, () => ({
+                x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+                y: canvas.height / 2,
+                vx: (Math.random() - 0.5) * 11,
+                vy: Math.random() * -11 - 4,
+                size: Math.random() * 7 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                angle: Math.random() * Math.PI * 2,
+                spin: (Math.random() - 0.5) * 0.2,
+                opacity: 1
+            }));
+
+            let frame = 0;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.28;
+                    p.angle += p.spin;
+                    if (frame > 55) p.opacity = Math.max(0, p.opacity - 0.025);
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.globalAlpha = p.opacity;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                    ctx.restore();
+                });
+
+                frame++;
+                if (frame < 115) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animate();
+        }
+
+        /* =================================================================
+           NAVIGATION & AUSWAHL
+           ================================================================= */
+        function acceptInvitation() {
+            noBtn.style.display = "none";
+            launchConfetti();
+            setTimeout(() => goToStep(2), 400);
+        }
+
+        function choose(key, value, nextStep) {
+            state[key] = value;
+            setTimeout(() => goToStep(nextStep), 140);
+        }
+
+        function confirmDate() {
+            const dateInput = document.getElementById("date-input");
+            const timeInput = document.getElementById("time-input");
+            const errorEl = document.getElementById("date-error");
+
+            if (!dateInput.value) {
+                errorEl.classList.add("visible");
+                return;
+            }
+            errorEl.classList.remove("visible");
+
+            state.datum = dateInput.value;
+            state.uhrzeit = timeInput.value;
+            goToStep(6);
+        }
+
+        function toggleWish(btn, label) {
+            btn.classList.toggle("selected");
+            const idx = state.wuensche.indexOf(label);
+            if (idx === -1) {
+                state.wuensche.push(label);
+            } else {
+                state.wuensche.splice(idx, 1);
+            }
+        }
+
+        function finishWishes() {
+            state.wunschFreitext = document.getElementById("wish-note").value.trim();
+            populateSummary();
+            goToStep(7);
+        }
+
+        function goToStep(stepNum) {
+            document.getElementById(`step-${state.step}`).classList.remove("active");
+            state.step = stepNum;
+            document.getElementById(`step-${stepNum}`).classList.add("active");
+
+            const progressWrap = document.getElementById("progress-wrap");
+            const progressFill = document.getElementById("progress-fill");
+            const stepLabel = document.getElementById("step-label");
+
+            if (stepNum === 1) {
+                progressWrap.classList.remove("visible");
+            } else if (stepNum >= 2 && stepNum <= 6) {
+                progressWrap.classList.add("visible");
+                const qNum = stepNum - 1;
+                stepLabel.textContent = `Schritt ${qNum} von 5`;
+                progressFill.style.width = `${(qNum / 5) * 100}%`;
+            } else {
+                progressWrap.classList.add("visible");
+                stepLabel.textContent = "Zusammenfassung";
+                progressFill.style.width = "100%";
+            }
+        }
+
+        function goBack() {
+            if (state.step > 2) {
+                goToStep(state.step - 1);
+            } else if (state.step === 2) {
+                noBtn.style.display = "inline-flex";
+                noBtn.style.position = "static";
+                noBtn.style.width = "";
+                noBtn.style.left = "";
+                noBtn.style.top = "";
+                goToStep(1);
+            }
+        }
+
+        /* =================================================================
+           FORMATIERUNG, ZUSAMMENFASSUNG & WHATSAPP
+           ================================================================= */
+        function formatDateGerman(isoDate) {
+            if (!isoDate) return "";
+            const parts = isoDate.split("-");
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}.${parts[1]}.${parts[0]}`;
+        }
+
+        function getFormattedDateTime() {
+            const d = formatDateGerman(state.datum);
+            return state.uhrzeit ? `${d} um ${state.uhrzeit} Uhr` : d;
+        }
+
+        function getFormattedWishes() {
+            const items = [...state.wuensche];
+            if (state.wunschFreitext) {
+                items.push(state.wunschFreitext);
+            }
+            return items.length > 0 ? items.join(", ") : "Keine besonderen Wünsche";
+        }
+
+        function populateSummary() {
+            document.getElementById("sum-ort").textContent = state.ort;
+            document.getElementById("sum-aktivitaet").textContent = state.aktivitaet;
+            document.getElementById("sum-essen").textContent = state.essen;
+            document.getElementById("sum-datum").textContent = getFormattedDateTime();
+            document.getElementById("sum-wuensche").textContent = getFormattedWishes();
+
+            const message = `Hey! Hier ist meine Auswahl für unsere Verabredung:\n\n`
+                + `Ort: ${state.ort}\n`
+                + `Aktivität: ${state.aktivitaet}\n`
+                + `Essen: ${state.essen}\n`
+                + `Datum: ${getFormattedDateTime()}\n`
+                + `Sonderwünsche: ${getFormattedWishes()}`;
+
+            document.getElementById("whatsapp-btn").href =
+                `https://wa.me/?text=${encodeURIComponent(message)}`;
+        }
+    </script>
+</body>
+</html>
